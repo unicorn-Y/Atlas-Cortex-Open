@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CortexWatch · 跨设备 Agent 实时监控室</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-mode="hud">
+  <div id="app" class="app-shell">
+
+    <div id="pill-view" class="drag-region">
+      <span class="mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12h3l3-7 4 15 4-17 3 12 2-3h3"/></svg></span><button id="pill-expand-btn" title="查看会话"><span id="pill-stats">读取中</span><b id="health"></b></button>
+      <button id="pill-to-hud" title="展开悬窗"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button id="pill-to-console" title="打开控制台"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+    </div>
+    <div id="main-shell">
+      <header class="drag-region">
+        <span class="mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12h3l3-7 4 15 4-17 3 12 2-3h3"/></svg></span><strong>CortexWatch</strong><span id="conn-badge">连接中</span>
+        <small id="usage-mini"></small>
+        <button class="mode-btn" data-set-mode="pill" title="胶囊"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 0 8H7a4 4 0 0 1 0-8Z"/></svg></button>
+        <button class="mode-btn" data-set-mode="hud" title="悬窗"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM5 9h14"/></svg></button>
+        <button class="mode-btn" data-set-mode="console" title="控制台"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+        <button id="btn-hide" title="隐藏至托盘"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      </header>
+      <nav>
+        <button class="nav-tab active" data-tab="monitor"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM8 21h8m-4-4v4"/></svg>会话<span id="badge-red" class="hidden"></span></button>
+        <button class="nav-tab" data-tab="assets"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15"/></svg>规则库<span id="badge-rules" hidden></span></button>
+        <button class="nav-tab" data-tab="reviews"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 5v5h5m3-2v5l3 2"/></svg>复盘<span id="badge-reviews" class="hidden"></span></button>
+        <button class="nav-tab" data-tab="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zm6 10h4v4h-4z"/></svg>设置</button>
+      </nav>
+      <main id="tab-monitor" class="tab-panel active">
+        <section id="rail">
+          <div class="section-head"><div id="filters"><button data-filter="all" aria-pressed="true">全部 <span id="count">—</span></button><button data-filter="errors" aria-pressed="false">异常 <span id="errors">—</span></button><button data-filter="pending" aria-pressed="false">待检查 <span id="pending">—</span></button></div><button id="btn-scan-all" title="巡检最多 3 个活跃会话"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M4 12h16"/></svg>巡检</button></div>
+          <div id="sessions-strip" aria-label="近期会话">正在读取会话…</div>
+        </section>
+        <section id="focus">
+          <button id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg>全部会话</button>
+          <div id="task"></div>
+          <div id="ops" hidden>
+            <button class="btn btn-primary" id="btn-eval-now">立即查岗</button>
+            <button id="btn-refresh-brain">刷新记忆</button>
+            <button id="btn-make-review">生成复盘</button>
+          </div>
+          <div id="activity"></div>
+          <div id="checks"></div>
+          <div class="section-head"><h2>规则判定</h2><label><input type="checkbox" id="chk-show-idle">显示未涉及</label></div>
+          <div id="led-wall"></div>
+        </section>
+        <aside><h2>风险概览 <small>全部会话</small></h2><div id="overview"></div><h2>告警与证据</h2><div id="alerts-list"></div></aside>
+      </main>
+
+      <!-- ==================== Tab 2: 规则 / 总结 / 反思资产库 ==================== -->
+      <main id="tab-assets" class="tab-panel">
+        <div class="panel-toolbar">
+          <input type="text" id="asset-search" class="input-dark" placeholder="搜索规则、SOP、反思、代码锚点..." />
+          <select id="asset-cat" class="select-dark">
+            <option value="all">全部分类</option>
+            <option value="redline">红线</option>
+            <option value="rule">规则</option>
+            <option value="sop">SOP / 记忆</option>
+            <option value="reflection">反思戒律</option>
+          </select>
+          <select id="asset-status" class="select-dark">
+            <option value="all">全部状态</option>
+            <option value="active">生效中</option>
+            <option value="candidate">待转正</option>
+            <option value="stale">已过时</option>
+            <option value="disabled">已停用</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="btn-seed-rules">导入预设规则</button>
+          <button class="btn btn-primary btn-sm" id="btn-new-rule">+ 新增规则/反思</button>
+        </div>
+        <div id="asset-list" class="asset-list"></div>
+      </main>
+
+      <!-- ==================== Tab 3: 强模型复盘与转正室 ==================== -->
+      <main id="tab-reviews" class="tab-panel">
+        <div class="reviews-layout">
+          <div class="reviews-list-col">
+            <div class="col-header">
+              <span>复盘案卷列表</span>
+              <span class="muted">交给 Antigravity / Codex 深度分析</span>
+            </div>
+            <div id="reviews-list" class="reviews-list"></div>
+          </div>
+          <div class="review-detail-col" id="review-detail-col">
+            <div class="empty-state">在会话详情中选择「生成复盘」以创建案卷</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== Tab 4: 精细设置中心 ==================== -->
+      <main id="tab-settings" class="tab-panel">
+        <div class="settings-scroll" id="settings-form">
+          <!-- 动态渲染 6 大精细可折叠配置组 -->
+        </div>
+        <div class="settings-footer">
+          <span id="settings-status" class="muted">修改后保存将跨设备实时同步至 Cortex Hub</span>
+          <div class="footer-btns">
+            <button class="btn btn-ghost btn-sm" id="btn-reload-cfg">重置读取</button>
+            <button class="btn btn-primary btn-sm" id="btn-save-cfg">保存并同步所有设备</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 新增/编辑规则模态框 -->
+    <div id="rule-modal" role="dialog" aria-modal="true" aria-labelledby="rule-modal-title" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span id="rule-modal-title">新增监控规则 / SOP / 反思</span>
+          <button class="icon-btn" id="rule-modal-close">✕</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="rm-id" />
+          <label class="field"><span>标题 *</span><input id="rm-title" class="input-dark" placeholder="例如：修障前先跑 atlas_probe.py" /></label>
+          <div class="field-row">
+            <label class="field"><span>分类</span>
+              <select id="rm-category" class="select-dark">
+                <option value="rule">规则</option>
+                <option value="redline">红线</option>
+                <option value="sop">SOP / 记忆</option>
+                <option value="reflection">反思戒律</option>
+              </select>
+            </label>
+            <label class="field"><span>级别</span>
+              <select id="rm-severity" class="select-dark">
+                <option value="warn">风险 (黄)</option>
+                <option value="critical">严重 (红)</option>
+                <option value="info">提示 (蓝)</option>
+              </select>
+            </label>
+            <label class="field"><span>状态</span>
+              <select id="rm-status" class="select-dark">
+                <option value="active">生效</option>
+                <option value="candidate">待转正</option>
+                <option value="disabled">停用</option>
+                <option value="stale">过时</option>
+              </select>
+            </label>
+          </div>
+          <label class="field"><span>触发条件</span><input id="rm-when" class="input-dark" placeholder="什么场景下适用？" /></label>
+          <label class="field"><span>执行要求 *</span><textarea id="rm-text" class="textarea-dark" rows="3" placeholder="描述应执行的操作"></textarea></label>
+          <div class="field-row">
+            <label class="field"><span>代码锚点 (可选)</span><input id="rm-anchor" class="input-dark" placeholder="如 atlas_probe.py" /></label>
+            <label class="field"><span>作用域</span>
+              <select id="rm-scope" class="select-dark">
+                <option value="global">全局</option>
+                <option value="workspace">指定工作区</option>
+                <option value="agent">指定 Agent</option>
+              </select>
+            </label>
+            <label class="field"><span>作用域值</span><input id="rm-scope-val" class="input-dark" placeholder="如 D:\Atlas 或 codex" /></label>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-ghost btn-sm" id="rule-modal-cancel">取消</button>
+          <button class="btn btn-primary btn-sm" id="rule-modal-save">保存规则</button>
+        </div>
+      </div>
+    </div>
+
+    <div role="status" id="toast" class="toast hidden"></div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

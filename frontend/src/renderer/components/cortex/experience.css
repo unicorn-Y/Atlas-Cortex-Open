@@ -1,0 +1,8 @@
+.exp-layout .pl-content { line-height: 1.65; user-select: text; }
+.exp-layout .pl-meta { margin-top: 8px; }
+.exp-layout pre { margin: 8px 0; white-space: pre-wrap; font: inherit; }
+.exp-layout .pl-item strong { overflow-wrap: anywhere; }
+.exp-layout .pl-brief textarea:focus { outline: 1px solid var(--brand); }
+.exp-evidence { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border-top: 1px solid var(--line); padding: 9px 0; }
+.exp-evidence button { color: var(--brand); font: inherit; text-align: left; background: transparent; border: none; border-radius: 6px; padding: 4px 8px; cursor: pointer; overflow-wrap: anywhere; }
+.exp-evidence button:hover { background: var(--surface-2); text-decoration: underline; }

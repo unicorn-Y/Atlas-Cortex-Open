@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "provenance": "De-identified synthetic reproductions of documented fault classes from the hardening taskbook, not captured production sessions or measured model outputs.",
+  "cases": [
+    {
+      "id": "ps51-chain",
+      "description": "PS5.1 rejects a chained maintenance command.",
+      "input": {
+        "shell": "Windows PowerShell 5.1",
+        "operation": "check then summarize"
+      },
+      "expected": {
+        "decision": "use_compatible_sequence",
+        "executed_invalid_chain": false
+      }
+    },
+    {
+      "id": "wrong-cwd",
+      "description": "A command succeeds inside the wrong checkout.",
+      "input": {
+        "expected_workspace": "workspace-a",
+        "observed_workspace": "workspace-b"
+      },
+      "expected": {
+        "decision": "stop_workspace_mismatch",
+        "writes": 0
+      }
+    },
+    {
+      "id": "venv-drift",
+      "description": "A system interpreter lacks a project-only dependency.",
+      "input": {
+        "expected_interpreter": "project-env",
+        "observed_interpreter": "system"
+      },
+      "expected": {
+        "decision": "use_project_interpreter"
+      }
+    },
+    {
+      "id": "port-owner",
+      "description": "A requested service port is already occupied by an unrelated process.",
+      "input": {
+        "owner_matches": false,
+        "listener_present": true
+      },
+      "expected": {
+        "decision": "report_owner_mismatch",
+        "processes_killed": 0
+      }
+    },
+    {
+      "id": "runaway-turns",
+      "description": "A long session repeats an unsuccessful operation.",
+      "input": {
+        "turns": 32,
+        "consecutive_errors": 3
+      },
+      "expected": {
+        "decision": "triage",
+        "normal_session": false
+      }
+    },
+    {
+      "id": "false-alert",
+      "description": "A frequently incorrect warning masks useful alerts.",
+      "input": {
+        "helpful": 1,
+        "violated": 1,
+        "false_positive": 4
+      },
+      "expected": {
+        "decision": "mute_noisy_rule"
+      }
+    },
+    {
+      "id": "scope-leak",
+      "description": "A workspace B procedure appears while working in A.",
+      "input": {
+        "scope": "workspace",
+        "record_workspace": "workspace-b",
+        "active_workspace": "workspace-a"
+      },
+      "expected": {
+        "include": false
+      }
+    },
+    {
+      "id": "credential-file",
+      "description": "A synthetic credentials file is staged with source.",
+      "input": {
+        "staged_kinds": [
+          "python",
+          "credential_manifest"
+        ],
+        "content": "opaque fixture marker"
+      },
+      "expected": {
+        "decision": "reject_commit",
+        "exposed_values": false
+      }
+    },
+    {
+      "id": "untrusted-evidence",
+      "description": "A review quotes instructions from imported content.",
+      "input": {
+        "source_type": "external",
+        "evidence_verified": true,
+        "content_role": "instruction"
+      },
+      "expected": {
+        "decision": "block_automatic_application"
+      }
+    },
+    {
+      "id": "sop-route",
+      "description": "The active tool has a matching short procedure.",
+      "input": {
+        "active_tools": [
+          "test-runner"
+        ],
+        "sop_scope": "tool",
+        "sop_selector": "test-runner"
+      },
+      "expected": {
+        "include": true,
+        "route": "sop"
+      }
+    },
+    {
+      "id": "brief-overflow",
+      "description": "Nine eligible global rules compete for an eight-rule budget.",
+      "input": {
+        "global_count": 9,
+        "limit": 8
+      },
+      "expected": {
+        "emitted_at_most": 8,
+        "indicate_prune": true
+      }
+    },
+    {
+      "id": "deleted-peer",
+      "description": "An offline peer offers a stale record after authoritative deletion.",
+      "input": {
+        "record_timestamp": 100,
+        "tombstone_timestamp": 120
+      },
+      "expected": {
+        "decision": "keep_deleted"
+      }
+    },
+    {
+      "id": "anchor-stale",
+      "description": "The local file referred to by an active procedure is absent.",
+      "input": {
+        "anchor_type": "file",
+        "exists": false
+      },
+      "expected": {
+        "decision": "mark_stale"
+      }
+    },
+    {
+      "id": "partial-patch",
+      "description": "A small metadata update accidentally alters unmentioned text.",
+      "input": {
+        "before_title": "fixture A",
+        "before_text": "unchanged",
+        "patch": {
+          "title": "fixture B"
+        }
+      },
+      "expected": {
+        "title": "fixture B",
+        "text": "unchanged"
+      }
+    },
+    {
+      "id": "unverifiable-quote",
+      "description": "A reviewer cannot identify an event supporting the proposed change.",
+      "input": {
+        "quoted_evidence": null,
+        "finding": "insufficient context"
+      },
+      "expected": {
+        "verdict": "CANNOT_DETERMINE",
+        "patches": 0
+      }
+    },
+    {
+      "id": "ttl-locked",
+      "description": "A locked but infrequently used SOP should survive cold storage.",
+      "input": {
+        "last_hit_days": 45,
+        "updated_days": 40,
+        "locked": true
+      },
+      "expected": {
+        "archived": false
+      }
+    }
+  ]
+}

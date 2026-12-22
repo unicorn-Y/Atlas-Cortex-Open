@@ -1,0 +1,10 @@
+{
+  "name": "cortex-watch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CortexWatch - Independent cross-device real-time AI Agent Watchdog floating monitor",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "..\\..\\node_modules\\electron\\dist\\electron.exe ."
+  }
+}
